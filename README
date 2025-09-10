@@ -1,0 +1,23 @@
+eksctl create cluster -f cluster-config.yaml
+
+kubectl apply -f ingressclass.yaml
+
+kubectl create namespace game-2048 --save-config
+// namespace/game-2048 created
+
+kubectl apply -n game-2048 -f https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v2.8.0/docs/examples/2048/2048_full.yaml
+
+kubectl get ingress -n game-2048
+// access point: address
+
+// Persist data using eks auto mode
+kubectl apply -f storage-class.yaml -n game-2048
+
+kubectl apply -f ebs-pvc.yaml -n game-2048
+
+kubectl apply -f ebs-deployment.yaml -n game-2048
+
+// Delete cluster
+eksctl delete cluster -f ./cluster-config.yaml
+aws cloudformation delete-stack --stack-name eksctl-web-quickstart-cluster --region us-east-1
+aws cloudformation wait stack-delete-complete --stack-name eksctl-web-quickstart-cluster --region us-east-1
